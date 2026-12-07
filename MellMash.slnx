@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MellMash.App/MellMash.App.csproj" />
+    <Project Path="src/MellMash.Audio/MellMash.Audio.csproj" />
+    <Project Path="src/MellMash.Core/MellMash.Core.csproj" />
+    <Project Path="src/MellMash.Dsp/MellMash.Dsp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MellMash.Tests/MellMash.Tests.csproj" />
+  </Folder>
+</Solution>
