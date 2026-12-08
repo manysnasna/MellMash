@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MellMash.Core\MellMash.Core.csproj" />
+    <ProjectReference Include="..\..\src\MellMash.Dsp\MellMash.Dsp.csproj" />
   </ItemGroup>
 
 </Project>
