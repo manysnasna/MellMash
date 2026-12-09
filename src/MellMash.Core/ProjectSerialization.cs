@@ -20,9 +20,13 @@ public static class ProjectSerialization
                 $"Cannot save schema {project.SchemaVersion}, expected {Project.CurrentSchemaVersion}");
 
         var json = JsonSerializer.Serialize(project, Options);
+        var dir = Path.GetDirectoryName(Path.GetFullPath(path));
+        if (!string.IsNullOrEmpty(dir))
+            Directory.CreateDirectory(dir);
+
         var tmp = path + ".tmp";
         File.WriteAllText(tmp, json);
-        File.Replace(tmp, path, destinationBackupFileName: null);
+        File.Move(tmp, path, overwrite: true);
     }
 
     public static Project Load(string path)

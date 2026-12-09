@@ -16,22 +16,31 @@ public sealed class RenderEngine : IDisposable
     private readonly Channel<RenderJob> _queue;
     private readonly Task[] _workers;
     private readonly CancellationTokenSource _cts = new();
+    private readonly string _memesDir;
+    private readonly Func<string, string?>? _memePathResolver;
+    private readonly int _sampleRate;
 
     public event Action<RenderJob>? JobStarted;
     public event Action<RenderJob, string>? JobCompleted;
     public event Action<RenderJob, Exception>? JobFailed;
 
+    public bool HasRubberBand => _rubberBand.Available;
+
     public RenderEngine(
         string toolsDir,
         string memesDir,
         RenderCache? cache = null,
-        int workerCount = 4)
+        int workerCount = 4,
+        Func<string, string?>? memePathResolver = null,
+        int sampleRate = 44100)
     {
         var cli = new CliRunner();
         _ffmpeg = new FfmpegRunner(toolsDir, cli);
         _rubberBand = new RubberBandRunner(toolsDir, cli);
         _cache = cache ?? new RenderCache();
         _memesDir = memesDir;
+        _memePathResolver = memePathResolver;
+        _sampleRate = sampleRate;
 
         _queue = Channel.CreateUnbounded<RenderJob>(new UnboundedChannelOptions
         {
@@ -44,13 +53,11 @@ public sealed class RenderEngine : IDisposable
             _workers[i] = Task.Run(WorkerLoop);
     }
 
-    private readonly string _memesDir;
-
     public async Task<string> RenderAsync(Clip clip, CancellationToken ct = default)
     {
-        var memePath = Path.Combine(_memesDir, $"{clip.MemeId}.wav");
-        if (!File.Exists(memePath))
-            throw new FileNotFoundException($"Meme file not found: {memePath}");
+        var memePath = ResolveMemePath(clip.MemeId);
+        if (memePath is null)
+            throw new FileNotFoundException($"Meme file not found for '{clip.MemeId}'");
 
         var pars = new RenderParams
         {
@@ -60,6 +67,8 @@ public sealed class RenderEngine : IDisposable
             Speed = clip.Speed,
             Pitch = clip.Pitch,
             Formant = clip.Formant,
+            SampleRate = _sampleRate,
+            SourceTag = Fingerprint(memePath),
         };
 
         var cacheKey = pars.ComputeCacheKey();
@@ -76,26 +85,50 @@ public sealed class RenderEngine : IDisposable
         return await tcs.Task;
     }
 
+    public string? ResolveMemePath(string memeId)
+    {
+        var resolved = _memePathResolver?.Invoke(memeId);
+        if (resolved is not null && File.Exists(resolved))
+            return resolved;
+
+        var conventional = Path.Combine(_memesDir, $"{memeId}.wav");
+        return File.Exists(conventional) ? conventional : null;
+    }
+
+    private static string Fingerprint(string path)
+    {
+        try
+        {
+            var info = new FileInfo(path);
+            return $"{info.Length}:{info.LastWriteTimeUtc.Ticks}";
+        }
+        catch
+        {
+            return path;
+        }
+    }
+
     private async Task WorkerLoop()
     {
         await foreach (var job in _queue.Reader.ReadAllAsync(_cts.Token))
         {
-            if (job.Completion.Task.IsCompleted) continue;
+            var completion = job.Completion;
+            if (completion is null || completion.Task.IsCompleted) continue;
 
             try
             {
                 JobStarted?.Invoke(job);
                 var resultPath = await RenderOne(job, _cts.Token);
-                job.Completion.TrySetResult(resultPath);
+                completion.TrySetResult(resultPath);
                 JobCompleted?.Invoke(job, resultPath);
             }
             catch (OperationCanceledException)
             {
-                job.Completion.TrySetCanceled();
+                completion.TrySetCanceled();
             }
             catch (Exception ex)
             {
-                job.Completion.TrySetException(ex);
+                completion.TrySetException(ex);
                 JobFailed?.Invoke(job, ex);
             }
         }
@@ -108,21 +141,27 @@ public sealed class RenderEngine : IDisposable
 
         try
         {
-            var srcInSec = job.Params.SrcInSamples / 44100.0;
-            var srcOutSec = job.Params.SrcOutSamples / 44100.0;
-            var duration = srcOutSec - srcInSec;
+            var srcInSec = (double)job.Params.SrcInSamples / _sampleRate;
+            var srcOutSec = (double)job.Params.SrcOutSamples / _sampleRate;
+            var duration = Math.Max(0.001, srcOutSec - srcInSec);
 
             var trimmed = Path.Combine(tmpDir, "trimmed.wav");
-            await _ffmpeg.TrimToFloat32Async(job.SourcePath, trimmed, srcInSec, duration, ct: ct);
+            await _ffmpeg.TrimToFloat32Async(
+                job.SourcePath, trimmed, srcInSec, duration, _sampleRate, ct);
 
             var rendered = Path.Combine(tmpDir, "rendered.wav");
-            await _rubberBand.RenderAsync(
-                trimmed,
-                rendered,
-                job.Params.Speed,
-                job.Params.Pitch,
-                job.Params.Formant,
-                ct);
+            if (_rubberBand.Available)
+            {
+                await _rubberBand.RenderAsync(
+                    trimmed, rendered,
+                    job.Params.Speed, job.Params.Pitch, job.Params.Formant, ct);
+            }
+            else
+            {
+                await _ffmpeg.RenderAsync(
+                    trimmed, rendered,
+                    job.Params.Speed, job.Params.Pitch, _sampleRate, ct);
+            }
 
             var finalPath = _cache.GetPath(job.CacheKey);
             File.Move(rendered, finalPath, overwrite: true);

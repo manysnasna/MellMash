@@ -15,6 +15,15 @@ public sealed class Project
     public double Bpm { get; set; } = 120.0;
     public string Key { get; set; } = "C";
 
+    /// <summary>Path to the song the mashup is built on (decoded to 44.1 kHz stereo WAV).</summary>
+    public string? MusicPath { get; set; }
+
+    /// <summary>Offset of the song relative to timeline sample 0.</summary>
+    public long MusicOffsetSamples { get; set; }
+
+    /// <summary>Gain applied to the background song, before per-clip ducking.</summary>
+    public double MusicGainDb { get; set; } = 0.0;
+
     public List<Clip> Clips { get; set; } = [];
 
     public double SamplesToSeconds(long samples) =>

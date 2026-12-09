@@ -1,9 +1,457 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:vm="using:MellMash.App.ViewModels"
+        xmlns:views="using:MellMash.App.Views"
+        xmlns:ctl="using:MellMash.App.Controls"
+        xmlns:packs="using:MellMash.Core.Packs"
         x:Class="MellMash.App.MainWindow"
-        Title="MellMash">
-    Welcome to Avalonia!
+        x:DataType="vm:MainWindowViewModel"
+        Title="MellMash — meme mashup workstation"
+        Icon="avares://MellMash.App/Assets/mellmash.ico"
+        Width="1280" Height="820"
+        MinWidth="1000" MinHeight="640"
+        Background="{DynamicResource DawBg0Brush}"
+        DragDrop.AllowDrop="True"
+        DragDrop.DragOver="OnDragOver"
+        DragDrop.Drop="OnDrop">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoEditCommand}" />
+    <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoEditCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoEditCommand}" />
+    <KeyBinding Gesture="Delete" Command="{Binding DeleteSelectedCommand}" />
+    <KeyBinding Gesture="S" Command="{Binding SplitAtPlayheadCommand}" />
+    <KeyBinding Gesture="Space" Command="{Binding PlayPauseCommand}" />
+    <KeyBinding Gesture="Ctrl+E" Command="{Binding ExportCommand}" />
+  </Window.KeyBindings>
+
+  <Window.Styles>
+    <Style Selector="Border#DropZone">
+      <Setter Property="Background" Value="#161A1F" />
+      <Setter Property="BorderBrush" Value="#2E333D" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="Border#DropZone:pointerover">
+      <Setter Property="Background" Value="#18201F" />
+      <Setter Property="BorderBrush" Value="#4F8A83" />
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{DynamicResource DawBg1Brush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DawLineBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Border.box">
+      <Setter Property="Background" Value="#1A1E24" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DawLineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="TextBlock.head">
+      <Setter Property="FontSize" Value="9" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="{DynamicResource DawTextMuteBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
+
+  <Grid RowDefinitions="30,*,22">
+
+    <!-- ===================== Top toolbar ===================== -->
+    <Border Grid.Row="0" Background="{DynamicResource DawBg1Brush}"
+            BorderBrush="{DynamicResource DawLineBrush}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="8,0">
+
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Border Width="18" Height="18" CornerRadius="2" Background="{DynamicResource DawAccentBrush}">
+            <TextBlock Text="M" FontSize="11" FontWeight="Bold" Foreground="#0F1715"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="MELLMASH" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource DawTextBrush}"
+                     VerticalAlignment="Center" />
+          <Border Background="{DynamicResource DawBg2Brush}" BorderBrush="{DynamicResource DawLineBrush}"
+                  BorderThickness="1" CornerRadius="2" Padding="4,0" VerticalAlignment="Center">
+            <TextBlock Text="v0.1" FontSize="9" Classes="mono" />
+          </Border>
+        </StackPanel>
+
+        <Border Grid.Column="1" Background="#101215" BorderBrush="{DynamicResource DawLineBrush}"
+                BorderThickness="1" CornerRadius="2" Padding="8,0" Height="20"
+                Margin="16,0" VerticalAlignment="Center" MinWidth="240">
+          <Grid ColumnDefinitions="Auto,*">
+            <TextBlock Text="TRACK" Classes="section" Margin="0,0,8,0" />
+            <TextBlock Grid.Column="1" Text="{Binding MusicDisplayName}" Classes="mono"
+                       FontSize="10" Foreground="{DynamicResource DawTextBrush}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </Grid>
+        </Border>
+
+        <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Classes="tool" Content="↶" Width="26" Command="{Binding UndoEditCommand}"
+                  ToolTip.Tip="Отменить (Ctrl+Z)" />
+          <Button Classes="tool" Content="↷" Width="26" Command="{Binding RedoEditCommand}"
+                  ToolTip.Tip="Повторить (Ctrl+Y)" />
+          <Border Width="1" Height="16" Background="{DynamicResource DawLineBrush}" Margin="5,0" />
+          <Button Classes="tool" Content="TELEGRAM" Command="{Binding OpenTelegramCommand}"
+                  ToolTip.Tip="Официальный пак в закрепе Telegram" />
+          <Button Classes="accent" Content="ЭКСПОРТ WAV" Command="{Binding ExportCommand}"
+                  Margin="6,0,0,0" Height="20" Padding="9,0" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ===================== Work area ===================== -->
+    <Grid Grid.Row="1" ColumnDefinitions="292,1,*,1,304">
+
+      <!-- ==== Left: source / generate / library ==== -->
+      <Border Grid.Column="0" Background="{DynamicResource DawBg1Brush}">
+        <Grid RowDefinitions="Auto,1,Auto,1,*">
+
+          <!-- Music -->
+          <StackPanel Grid.Row="0" Margin="8,8,8,10">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+              <TextBlock Text="01  ИСТОЧНИК" Classes="head" />
+              <TextBlock Grid.Column="1" Text="MUSIC" Classes="mono" FontSize="8.5" />
+            </Grid>
+
+            <Border Name="DropZone" Padding="8">
+              <StackPanel Spacing="3">
+                <TextBlock Text="Перетащите трек сюда" FontSize="10.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource DawTextBrush}" />
+                <TextBlock Text="mp3 · wav · flac · m4a · ogg" Classes="caption" FontSize="9" />
+                <Button Content="ВЫБРАТЬ ФАЙЛ…" Command="{Binding LoadMusicCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Margin="0,4,0,0" Height="20" FontSize="9.5" />
+              </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="Auto,*" Margin="1,6,1,0">
+              <Ellipse Width="5" Height="5" VerticalAlignment="Center" Margin="0,0,6,0"
+                       Fill="{DynamicResource DawAccentBrush}" IsVisible="{Binding HasMusic}" />
+              <Ellipse Width="5" Height="5" VerticalAlignment="Center" Margin="0,0,6,0"
+                       Fill="{DynamicResource DawTextMuteBrush}" IsVisible="{Binding !HasMusic}" />
+              <TextBlock Grid.Column="1" Text="{Binding MusicDisplayName}" Classes="mono"
+                         FontSize="9.5" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </StackPanel>
+
+          <Border Grid.Row="1" Classes="sep" />
+
+          <!-- Generate -->
+          <StackPanel Grid.Row="2" Margin="8,8,8,10">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+              <TextBlock Text="02  ГЕНЕРАЦИЯ" Classes="head" />
+              <TextBlock Grid.Column="1" Text="AUTO" Classes="mono" FontSize="8.5" />
+            </Grid>
+
+            <Button Content="⚡  СГЕНЕРИРОВАТЬ МЭШАП" Command="{Binding GenerateCommand}"
+                    Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Height="26" FontSize="10.5" />
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,2">
+              <TextBlock Text="ПЛОТНОСТЬ" Classes="caption" FontSize="9" />
+              <TextBlock Grid.Column="1" Text="{Binding Density, StringFormat='{}{0:P0}'}" Classes="value" />
+            </Grid>
+            <Slider Minimum="0.3" Maximum="0.7" Value="{Binding Density, Mode=TwoWay}" />
+            <ctl:TickStrip Ticks="5" Height="3" Margin="0,0,0,4" Stroke="{DynamicResource DawLineStrongBrush}" />
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,2">
+              <TextBlock Text="ДАКИНГ МУЗЫКИ" Classes="caption" FontSize="9" />
+              <TextBlock Grid.Column="1" Text="{Binding DuckDb, StringFormat='{}{0:0} dB'}" Classes="value" />
+            </Grid>
+            <Slider Minimum="-24" Maximum="0" Value="{Binding DuckDb, Mode=TwoWay}" />
+            <ctl:TickStrip Ticks="5" Height="3" Margin="0,0,0,4" Stroke="{DynamicResource DawLineStrongBrush}" />
+          </StackPanel>
+
+          <Border Grid.Row="3" Classes="sep" />
+
+          <!-- Library -->
+          <Grid Grid.Row="4" RowDefinitions="Auto,Auto,*,Auto" Margin="8,8,8,8">
+
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+              <TextBlock Text="03  БИБЛИОТЕКА" Classes="head" />
+              <TextBlock Grid.Column="1" Text="PACK" Classes="mono" FontSize="8.5" />
+            </Grid>
+
+            <!-- Pack missing -->
+            <Border Grid.Row="1" Classes="box" Padding="8" Margin="0,0,0,6"
+                    IsVisible="{Binding NoPack}">
+              <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Ellipse Width="5" Height="5" Fill="{DynamicResource DawRedBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="ПАК НЕ УСТАНОВЛЕН" FontSize="9.5" FontWeight="SemiBold"
+                             Foreground="#D99088" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="Звуки Меллстроя — в официальном паке в закрепе Telegram-канала."
+                           TextWrapping="Wrap" FontSize="9" Foreground="{DynamicResource DawTextDimBrush}" />
+                <Button Content="ОТКРЫТЬ TELEGRAM" Command="{Binding OpenTelegramCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Height="20" FontSize="9.5" />
+                <Button Content="ИМПОРТ .MELLPACK / ZIP" Command="{Binding ImportPackCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Height="20" FontSize="9.5" />
+                <Button Content="СОБРАТЬ ПАК ИЗ ПАПКИ" Command="{Binding BuildPackCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Height="20" FontSize="9.5" />
+              </StackPanel>
+            </Border>
+
+            <!-- Pack installed -->
+            <StackPanel Grid.Row="2" IsVisible="{Binding HasPack}" Spacing="0">
+              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,5">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{Binding PackTitle}" FontSize="10" FontWeight="SemiBold"
+                             Foreground="{DynamicResource DawTextBrush}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding PackDetails}" Classes="mono" FontSize="8.5" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="icon" Content="↻" Command="{Binding OpenTelegramCommand}"
+                        ToolTip.Tip="Обновить пак в Telegram" VerticalAlignment="Top" />
+              </Grid>
+
+              <TextBox Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Поиск: баба, чай, смех…"
+                       Margin="0,0,0,5" />
+
+              <Grid ColumnDefinitions="*,46" Margin="1,0,1,2">
+                <TextBlock Text="ЗВУК" Classes="caption" FontSize="8.5" />
+                <TextBlock Grid.Column="1" Text="ДЛИТ." Classes="caption" FontSize="8.5" HorizontalAlignment="Right" />
+              </Grid>
+
+              <ListBox ItemsSource="{Binding LibraryClips}" Background="#101215"
+                       BorderBrush="{DynamicResource DawLineBrush}" BorderThickness="1"
+                       SelectedItem="{Binding SelectedLibraryClip, Mode=TwoWay}"
+                       DoubleTapped="OnLibraryDoubleTapped">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="packs:PackClip">
+                    <Grid ColumnDefinitions="*,46">
+                      <TextBlock Text="{Binding Label}" FontSize="10" Foreground="{DynamicResource DawTextBrush}"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding DurationMs, StringFormat='{}{0} ms'}"
+                                 Classes="mono" FontSize="9" HorizontalAlignment="Right" />
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Margin="0,6,0,0" IsVisible="{Binding HasPack}">
+              <Button Content="+ ДОБАВИТЬ НА ТАЙМЛАЙН" Command="{Binding AddSelectedMemeCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Height="22" FontSize="9.5" Margin="0,0,0,4" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                <Button Content="ИМПОРТ ПАКА" Command="{Binding ImportPackCommand}" Height="20" FontSize="9" />
+                <Button Grid.Column="1" Content="СОБРАТЬ ПАК" Command="{Binding BuildPackCommand}" Height="20" FontSize="9" />
+              </Grid>
+            </StackPanel>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Background="{DynamicResource DawLineBrush}" />
+
+      <!-- ==== Center: timeline + transport ==== -->
+      <Grid Grid.Column="2" RowDefinitions="*,30" Background="#141619">
+        <views:TimelineView Grid.Row="0" DataContext="{Binding Timeline}" />
+
+        <Border Grid.Row="1" Background="{DynamicResource DawBg1Brush}"
+                BorderBrush="{DynamicResource DawLineBrush}" BorderThickness="0,1,0,0" Padding="8,0">
+          <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto">
+            <Button Content="{Binding PlayGlyph}" Command="{Binding PlayPauseCommand}"
+                    Classes="accent" Width="30" Height="22" Padding="0" FontSize="10"
+                    HorizontalContentAlignment="Center" VerticalAlignment="Center"
+                    ToolTip.Tip="Играть / пауза (Space)" />
+            <Button Grid.Column="1" Content="■" Command="{Binding StopCommand}"
+                    Classes="icon" Margin="4,0,0,0" VerticalAlignment="Center"
+                    ToolTip.Tip="Стоп" />
+
+            <Border Grid.Column="2" Background="#101215" BorderBrush="{DynamicResource DawLineBrush}"
+                    BorderThickness="1" CornerRadius="2" Padding="8,0" Height="20"
+                    Margin="10,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding PlaybackPosition}" Classes="mono" FontSize="10.5"
+                         Foreground="{DynamicResource DawAmberBrush}" VerticalAlignment="Center" />
+            </Border>
+
+            <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                        Margin="0,0,10,0">
+              <Border Background="#101215" BorderBrush="{DynamicResource DawLineBrush}"
+                      BorderThickness="1" CornerRadius="2" Padding="6,0" Height="20">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <TextBlock Text="BPM" Classes="section" FontSize="8" />
+                  <TextBlock Text="{Binding Timeline.Bpm, StringFormat='{}{0:0.0}'}" Classes="mono"
+                             FontSize="9" Foreground="{DynamicResource DawTextBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Background="#101215" BorderBrush="{DynamicResource DawLineBrush}"
+                      BorderThickness="1" CornerRadius="2" Padding="6,0" Height="20">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <TextBlock Text="CLIPS" Classes="section" FontSize="8" />
+                  <TextBlock Text="{Binding Timeline.ClipCount}" Classes="mono"
+                             FontSize="9" Foreground="{DynamicResource DawTextBrush}" />
+                </StackPanel>
+              </Border>
+              <Border Background="#101215" BorderBrush="{DynamicResource DawLineBrush}"
+                      BorderThickness="1" CornerRadius="2" Padding="6,0" Height="20">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <TextBlock Text="ZOOM" Classes="section" FontSize="8" />
+                  <TextBlock Text="{Binding Timeline.PixelsPerSecond, StringFormat='{}{0:0} px/s'}" Classes="mono"
+                             FontSize="9" Foreground="{DynamicResource DawTextBrush}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <Border Grid.Column="3" Background="{DynamicResource DawLineBrush}" />
+
+      <!-- ==== Right: inspector ==== -->
+      <Border Grid.Column="4" Background="{DynamicResource DawBg1Brush}">
+        <Grid RowDefinitions="Auto,1,*">
+
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="8,8,8,7">
+            <TextBlock Text="ИНСПЕКТОР" Classes="head" />
+            <TextBlock Grid.Column="1" Text="{Binding SelectedClip.MemeName, FallbackValue='—'}"
+                       Classes="mono" FontSize="8.5" />
+          </Grid>
+
+          <Border Grid.Row="1" Classes="sep" />
+
+          <!-- No selection -->
+          <ScrollViewer Grid.Row="2" IsVisible="{Binding NoSelection}" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="8,10" Spacing="8">
+              <Border Classes="box" Padding="10">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="КЛИП НЕ ВЫБРАН" FontSize="9.5" FontWeight="SemiBold"
+                             Foreground="{DynamicResource DawTextDimBrush}" />
+                  <TextBlock Text="Выберите блок на таймлайне, чтобы менять мем, скорость, громкость, питч и дакинг."
+                             TextWrapping="Wrap" FontSize="9.5" LineHeight="14"
+                             Foreground="{DynamicResource DawTextMuteBrush}" />
+                </StackPanel>
+              </Border>
+
+              <TextBlock Text="ГОРЯЧИЕ КЛАВИШИ" Classes="head" Margin="1,4,0,0" />
+              <Border Classes="box" Padding="8">
+                <Grid ColumnDefinitions="58,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
+                  <TextBlock Text="SPACE" Classes="mono" FontSize="9" Foreground="{DynamicResource DawTextBrush}" />
+                  <TextBlock Grid.Column="1" Text="играть / пауза" Classes="caption" FontSize="9" />
+                  <TextBlock Grid.Row="1" Text="S" Classes="mono" FontSize="9" Foreground="{DynamicResource DawTextBrush}" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="разрезать клип" Classes="caption" FontSize="9" />
+                  <TextBlock Grid.Row="2" Text="DEL" Classes="mono" FontSize="9" Foreground="{DynamicResource DawTextBrush}" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="удалить клип" Classes="caption" FontSize="9" />
+                  <TextBlock Grid.Row="3" Text="ALT" Classes="mono" FontSize="9" Foreground="{DynamicResource DawTextBrush}" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="отключить привязку" Classes="caption" FontSize="9" />
+                  <TextBlock Grid.Row="4" Text="CTRL+Z" Classes="mono" FontSize="9" Foreground="{DynamicResource DawTextBrush}" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="отменить / повторить" Classes="caption" FontSize="9" />
+                </Grid>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+
+          <!-- Selection -->
+          <ScrollViewer Grid.Row="2" IsVisible="{Binding HasSelection}" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="8,8,8,10" Spacing="7">
+
+              <TextBlock Text="МЕМ" Classes="head" />
+              <ComboBox ItemsSource="{Binding SelectedClip.AvailableMemes}"
+                        SelectedItem="{Binding SelectedClip.SelectedMeme, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="packs:PackClip">
+                    <TextBlock Text="{Binding Label}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+
+              <Border Classes="box" Padding="7,5">
+                <StackPanel Spacing="3">
+                  <Grid ColumnDefinitions="52,*">
+                    <TextBlock Text="СЛОТ" Classes="caption" FontSize="8.5" />
+                    <TextBlock Grid.Column="1" Text="{Binding SelectedClip.SlotText}" Classes="mono"
+                               FontSize="9" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                  <Grid ColumnDefinitions="52,*">
+                    <TextBlock Text="ИСХОДНИК" Classes="caption" FontSize="8.5" />
+                    <TextBlock Grid.Column="1" Text="{Binding SelectedClip.SourceText}" Classes="mono"
+                               FontSize="9" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="sep" Margin="0,3" />
+
+              <TextBlock Text="ТРАНСФОРМАЦИЯ" Classes="head" />
+
+              <Grid ColumnDefinitions="*,54" Margin="0,2,0,1">
+                <TextBlock Text="СКОРОСТЬ" Classes="caption" FontSize="9" />
+                <TextBlock Grid.Column="1" Text="{Binding SelectedClip.Speed, StringFormat='{}{0:0.00}×'}" Classes="value" />
+              </Grid>
+              <Slider Minimum="0.5" Maximum="2" Value="{Binding SelectedClip.Speed, Mode=TwoWay}" />
+              <ctl:TickStrip Ticks="7" Height="3" Margin="0,0,0,4" Stroke="{DynamicResource DawLineStrongBrush}" />
+
+              <Grid ColumnDefinitions="*,54" Margin="0,3,0,1">
+                <TextBlock Text="ГРОМКОСТЬ" Classes="caption" FontSize="9" />
+                <TextBlock Grid.Column="1" Text="{Binding SelectedClip.GainDb, StringFormat='{}{0:0.0} dB'}" Classes="value" />
+              </Grid>
+              <Slider Minimum="-24" Maximum="12" Value="{Binding SelectedClip.GainDb, Mode=TwoWay}" />
+              <ctl:TickStrip Ticks="7" Height="3" Margin="0,0,0,4" Stroke="{DynamicResource DawLineStrongBrush}" />
+
+              <Grid ColumnDefinitions="*,54" Margin="0,3,0,1">
+                <TextBlock Text="ПИТЧ" Classes="caption" FontSize="9" />
+                <TextBlock Grid.Column="1" Text="{Binding SelectedClip.Pitch, StringFormat='{}{0:0.0} st'}" Classes="value" />
+              </Grid>
+              <Slider Minimum="-12" Maximum="12" Value="{Binding SelectedClip.Pitch, Mode=TwoWay}" />
+              <ctl:TickStrip Ticks="9" Height="3" Margin="0,0,0,4" Stroke="{DynamicResource DawLineStrongBrush}" />
+
+              <Grid ColumnDefinitions="*,54" Margin="0,3,0,1">
+                <TextBlock Text="ФОРМАНТЫ" Classes="caption" FontSize="9" />
+                <TextBlock Grid.Column="1" Text="{Binding SelectedClip.Formant, StringFormat='{}{0:0.0}'}" Classes="value" />
+              </Grid>
+              <Slider Minimum="-12" Maximum="12" Value="{Binding SelectedClip.Formant, Mode=TwoWay}" />
+              <ctl:TickStrip Ticks="9" Height="3" Margin="0,0,0,4" Stroke="{DynamicResource DawLineStrongBrush}" />
+
+              <Border Classes="sep" Margin="0,3" />
+
+              <TextBlock Text="МИКС" Classes="head" />
+
+              <Grid ColumnDefinitions="*,54" Margin="0,2,0,1">
+                <TextBlock Text="ДАКИНГ ПОД КЛИПОМ" Classes="caption" FontSize="9" />
+                <TextBlock Grid.Column="1" Text="{Binding SelectedClip.DuckDb, StringFormat='{}{0:0} dB'}" Classes="value" />
+              </Grid>
+              <Slider Minimum="-30" Maximum="0" Value="{Binding SelectedClip.DuckDb, Mode=TwoWay}" />
+              <ctl:TickStrip Ticks="7" Height="3" Margin="0,0,0,4" Stroke="{DynamicResource DawLineStrongBrush}" />
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="4" Margin="0,6,0,0">
+                <Button Content="РАЗРЕЗАТЬ" Command="{Binding SplitAtPlayheadCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Height="22" FontSize="9.5" ToolTip.Tip="Разрезать на плейхеде (S)" />
+                <Button Grid.Column="1" Classes="danger" Content="УДАЛИТЬ"
+                        Command="{Binding DeleteSelectedCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                        Height="22" FontSize="9.5" ToolTip.Tip="Удалить клип (Delete)" />
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ===================== Status bar ===================== -->
+    <Border Grid.Row="2" Background="{DynamicResource DawBg1Brush}"
+            BorderBrush="{DynamicResource DawLineBrush}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="8,0">
+
+        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+          <Ellipse Width="6" Height="6" Fill="{DynamicResource DawGreenBrush}" IsVisible="{Binding !IsBusy}" />
+          <Ellipse Width="6" Height="6" Fill="{DynamicResource DawAmberBrush}" IsVisible="{Binding IsBusy}" />
+          <TextBlock Text="{Binding Status}" FontSize="9.5" Foreground="{DynamicResource DawTextDimBrush}"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="560" />
+        </StackPanel>
+
+        <TextBlock Grid.Column="3" Text="GITHUB · RELEASES" Classes="mono" FontSize="8.5"
+                   VerticalAlignment="Center" Margin="0,0,10,0" />
+
+        <ProgressBar Grid.Column="4" Minimum="0" Maximum="100" Value="{Binding Progress}"
+                     Width="140" Height="4" VerticalAlignment="Center" IsVisible="{Binding IsBusy}" />
+      </Grid>
+    </Border>
+  </Grid>
 </Window>

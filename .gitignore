@@ -486,6 +486,7 @@ tools/
 cache/
 packs/
 artifacts/
+*.mellpack
 
 
 # MellMash.Dsp matches VS6 *.dsp pattern

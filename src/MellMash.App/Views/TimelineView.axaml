@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="MellMash.App.Views.TimelineView">
+
+  <Canvas Name="TimelineCanvas"
+          Background="Transparent"
+          ClipToBounds="True"
+          PointerWheelChanged="OnPointerWheelChanged"
+          PointerPressed="OnPointerPressed"
+          PointerMoved="OnPointerMoved"
+          PointerReleased="OnPointerReleased" />
+</UserControl>

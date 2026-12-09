@@ -86,4 +86,30 @@ public class MixEngineTests
         for (int i = 0; i < buffer.Length; i++)
             Assert.Equal(0.0f, buffer[i]);
     }
+
+    [Fact]
+    public void MixEngine_Ducks_Music_Under_Clip()
+    {
+        var project = new Project { SampleRate = 44100, MusicPath = "song" };
+        var clip = new Clip
+        {
+            MemeId = "meme",
+            SlotStartSamples = 0,
+            SlotEndSamples = 44100,
+            DuckDb = -10,
+        };
+        project.Clips.Add(clip);
+
+        var memeSource = new FakeSource { Value = 0.2f };
+        var musicSource = new FakeSource { Value = 1.0f };
+        var mixer = new MixEngine(project, c => memeSource, () => musicSource);
+        mixer.MasterPositionSamples = 22050;
+
+        var buffer = new float[200];
+        mixer.Read(buffer);
+
+        // Music is held at -10 dB under the clip, meme is added on top.
+        var expected = (float)Math.Pow(10, -10.0 / 20.0) * 1.0f + 0.2f;
+        Assert.InRange(buffer[0], expected - 0.01f, expected + 0.01f);
+    }
 }

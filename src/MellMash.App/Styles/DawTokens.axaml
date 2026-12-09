@@ -1,0 +1,173 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- ===== MellMash DAW palette ===== -->
+  <Color x:Key="DawBg0">#141619</Color>
+  <Color x:Key="DawBg1">#1B1E23</Color>
+  <Color x:Key="DawBg2">#23272E</Color>
+  <Color x:Key="DawBg3">#2A2F37</Color>
+  <Color x:Key="DawLine">#2E333D</Color>
+  <Color x:Key="DawLineStrong">#3A404D</Color>
+  <Color x:Key="DawText">#D6DBE2</Color>
+  <Color x:Key="DawTextDim">#98A1AD</Color>
+  <Color x:Key="DawTextMute">#6B7480</Color>
+  <Color x:Key="DawAccent">#63A89F</Color>
+  <Color x:Key="DawAccentHover">#74B7AD</Color>
+  <Color x:Key="DawAccentDim">#2E4A47</Color>
+  <Color x:Key="DawAmber">#C89A5B</Color>
+  <Color x:Key="DawGreen">#6FA87A</Color>
+  <Color x:Key="DawRed">#C0665C</Color>
+
+  <SolidColorBrush x:Key="DawBg0Brush" Color="{StaticResource DawBg0}" />
+  <SolidColorBrush x:Key="DawBg1Brush" Color="{StaticResource DawBg1}" />
+  <SolidColorBrush x:Key="DawBg2Brush" Color="{StaticResource DawBg2}" />
+  <SolidColorBrush x:Key="DawBg3Brush" Color="{StaticResource DawBg3}" />
+  <SolidColorBrush x:Key="DawLineBrush" Color="{StaticResource DawLine}" />
+  <SolidColorBrush x:Key="DawLineStrongBrush" Color="{StaticResource DawLineStrong}" />
+  <SolidColorBrush x:Key="DawTextBrush" Color="{StaticResource DawText}" />
+  <SolidColorBrush x:Key="DawTextDimBrush" Color="{StaticResource DawTextDim}" />
+  <SolidColorBrush x:Key="DawTextMuteBrush" Color="{StaticResource DawTextMute}" />
+  <SolidColorBrush x:Key="DawAccentBrush" Color="{StaticResource DawAccent}" />
+  <SolidColorBrush x:Key="DawAccentHoverBrush" Color="{StaticResource DawAccentHover}" />
+  <SolidColorBrush x:Key="DawAccentDimBrush" Color="{StaticResource DawAccentDim}" />
+  <SolidColorBrush x:Key="DawAmberBrush" Color="{StaticResource DawAmber}" />
+  <SolidColorBrush x:Key="DawGreenBrush" Color="{StaticResource DawGreen}" />
+  <SolidColorBrush x:Key="DawRedBrush" Color="{StaticResource DawRed}" />
+
+  <FontFamily x:Key="DawMonoFont">Cascadia Mono, Consolas, monospace</FontFamily>
+
+  <!-- ===== Fluent2 surface tokens ===== -->
+  <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">3</CornerRadius>
+  <Color x:Key="SystemAccentColor">#63A89F</Color>
+  <Color x:Key="SystemAccentColorDark1">#56968E</Color>
+  <Color x:Key="SystemAccentColorDark2">#4A827B</Color>
+  <Color x:Key="SystemAccentColorDark3">#3E6F69</Color>
+  <Color x:Key="SystemAccentColorLight1">#74B7AD</Color>
+  <Color x:Key="SystemAccentColorLight2">#88C6BD</Color>
+  <Color x:Key="SystemAccentColorLight3">#9CD5CD</Color>
+
+  <!-- Buttons -->
+  <SolidColorBrush x:Key="ButtonBackground" Color="#23272E" />
+  <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#2B3038" />
+  <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#1F2329" />
+  <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1B1E23" />
+  <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3A404D" />
+  <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#4A5260" />
+  <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#4A5260" />
+  <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#2E333D" />
+  <SolidColorBrush x:Key="ButtonForeground" Color="#CFD5DD" />
+  <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#6B7480" />
+
+  <!-- Text inputs -->
+  <SolidColorBrush x:Key="TextControlBackground" Color="#171A1F" />
+  <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#1C2026" />
+  <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#171A1F" />
+  <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#1B1E23" />
+  <SolidColorBrush x:Key="TextControlBorderBrush" Color="#343A45" />
+  <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#434B58" />
+  <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#63A89F" />
+  <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#2E333D" />
+  <SolidColorBrush x:Key="TextControlForeground" Color="#D6DBE2" />
+  <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#E7EBF0" />
+  <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#E7EBF0" />
+  <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#6B7480" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#6B7480" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#7B8492" />
+  <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#7B8492" />
+  <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#355E58" />
+  <x:Double x:Key="TextControlThemeMinHeight">22</x:Double>
+  <Thickness x:Key="TextControlThemePadding">6,3,6,3</Thickness>
+  <Thickness x:Key="TextControlThemeBorderThickness">1</Thickness>
+
+  <!-- ComboBox -->
+  <SolidColorBrush x:Key="ComboBoxBackground" Color="#1D2127" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#242931" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#1A1E24" />
+  <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#1B1E23" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#343A45" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#434B58" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#434B58" />
+  <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="#2E333D" />
+  <SolidColorBrush x:Key="ComboBoxForeground" Color="#D6DBE2" />
+  <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="#E7EBF0" />
+  <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="#E7EBF0" />
+  <SolidColorBrush x:Key="ComboBoxForegroundDisabled" Color="#6B7480" />
+  <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#1D2127" />
+  <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#3A404D" />
+  <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="#98A1AD" />
+  <SolidColorBrush x:Key="ComboBoxItemBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="#232A32" />
+  <SolidColorBrush x:Key="ComboBoxItemBackgroundPressed" Color="#232A32" />
+  <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#2A3A34" />
+  <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#334740" />
+  <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPressed" Color="#334740" />
+  <SolidColorBrush x:Key="ComboBoxItemForeground" Color="#D6DBE2" />
+  <Thickness x:Key="ComboBoxDropdownBorderThickness">1</Thickness>
+
+  <!-- List -->
+  <SolidColorBrush x:Key="ListBoxItemBackgroundPointerOver" Color="#232830" />
+  <SolidColorBrush x:Key="ListBoxItemBackgroundPressed" Color="#20242A" />
+  <SolidColorBrush x:Key="ListBoxItemBackgroundSelected" Color="#2A3A34" />
+  <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPointerOver" Color="#324740" />
+  <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressed" Color="#324740" />
+  <SolidColorBrush x:Key="ListBoxItemForeground" Color="#CDD3DB" />
+  <SolidColorBrush x:Key="ListBoxItemForegroundDisabled" Color="#6B7480" />
+  <x:Double x:Key="ListBoxItemMinHeight">18</x:Double>
+  <Thickness x:Key="ListBoxItemPadding">5,3,5,3</Thickness>
+
+  <!-- Slider -->
+  <SolidColorBrush x:Key="SliderContainerBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="SliderContainerBackgroundPointerOver" Color="Transparent" />
+  <SolidColorBrush x:Key="SliderContainerBackgroundPressed" Color="Transparent" />
+  <SolidColorBrush x:Key="SliderTickBarFill" Color="#3A404D" />
+  <SolidColorBrush x:Key="SliderInlineTickBarFill" Color="#3A404D" />
+  <SolidColorBrush x:Key="SliderThumbBackground" Color="#C3CBD5" />
+  <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#E2E8EF" />
+  <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#63A89F" />
+  <SolidColorBrush x:Key="SliderThumbBackgroundDisabled" Color="#4A5260" />
+  <SolidColorBrush x:Key="SliderThumbBorderBrush" Color="#141619" />
+  <SolidColorBrush x:Key="SliderTrackFill" Color="#2E333D" />
+  <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#343A45" />
+  <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#343A45" />
+  <SolidColorBrush x:Key="SliderTrackValueFill" Color="#63A89F" />
+  <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#74B7AD" />
+  <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#74B7AD" />
+  <SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#3E6F69" />
+  <x:Double x:Key="SliderTrackThemeHeight">3</x:Double>
+  <x:Double x:Key="SliderHorizontalThumbWidth">9</x:Double>
+  <x:Double x:Key="SliderHorizontalThumbHeight">14</x:Double>
+  <x:Double x:Key="SliderVerticalThumbWidth">14</x:Double>
+  <x:Double x:Key="SliderVerticalThumbHeight">9</x:Double>
+  <CornerRadius x:Key="SliderThumbCornerRadius">1</CornerRadius>
+  <CornerRadius x:Key="SliderTrackCornerRadius">0</CornerRadius>
+
+  <!-- Scrollbar -->
+  <SolidColorBrush x:Key="ScrollBarBackground" Color="Transparent" />
+  <SolidColorBrush x:Key="ScrollBarBackgroundPointerOver" Color="Transparent" />
+  <SolidColorBrush x:Key="ScrollBarThumbBackground" Color="#3A404D" />
+  <SolidColorBrush x:Key="ScrollBarThumbFillPointerOver" Color="#4A5260" />
+  <SolidColorBrush x:Key="ScrollBarThumbFillPressed" Color="#5A6373" />
+  <SolidColorBrush x:Key="ScrollBarTrackFill" Color="Transparent" />
+  <SolidColorBrush x:Key="ScrollBarTrackFillPointerOver" Color="Transparent" />
+  <x:Double x:Key="ScrollBarThumbThickness">8</x:Double>
+  <x:Double x:Key="ScrollBarThumbMinLength">24</x:Double>
+  <CornerRadius x:Key="ScrollBarThumbCornerRadius">2</CornerRadius>
+
+  <!-- Progress -->
+  <SolidColorBrush x:Key="ProgressBarForeground" Color="#63A89F" />
+  <SolidColorBrush x:Key="ProgressBarBackground" Color="#2E333D" />
+  <SolidColorBrush x:Key="ProgressBarBorderBrush" Color="Transparent" />
+  <x:Double x:Key="ProgressBarTrackHeight">4</x:Double>
+  <x:Double x:Key="ProgressBarMinHeight">4</x:Double>
+  <CornerRadius x:Key="ProgressBarCornerRadius">1</CornerRadius>
+  <CornerRadius x:Key="ProgressBarTrackCornerRadius">1</CornerRadius>
+
+  <!-- Tooltip -->
+  <SolidColorBrush x:Key="ToolTipBackground" Color="#23272E" />
+  <SolidColorBrush x:Key="ToolTipBorderBrush" Color="#3A404D" />
+  <SolidColorBrush x:Key="ToolTipForeground" Color="#D6DBE2" />
+
+</ResourceDictionary>

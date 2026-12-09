@@ -30,10 +30,11 @@ public sealed class UndoStack
         _undo.Push(command);
         if (_undo.Count > Capacity)
         {
+            // ToArray() is top-first. Keep the newest `Capacity` commands
+            // and push them back oldest-first so the top stays the newest.
             var arr = _undo.ToArray();
-            Array.Reverse(arr);
             _undo.Clear();
-            for (int i = 0; i < Capacity; i++) _undo.Push(arr[i]);
+            for (int i = Capacity - 1; i >= 0; i--) _undo.Push(arr[i]);
         }
         _redo.Clear();
         Changed?.Invoke();

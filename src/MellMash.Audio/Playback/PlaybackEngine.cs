@@ -25,9 +25,12 @@ public sealed class PlaybackEngine : IDisposable
         set => _mixer.MasterPositionSamples = Math.Max(0, value);
     }
 
-    public PlaybackEngine(Project project, Func<Clip, IAudioSource?> sourceFactory)
+    public PlaybackEngine(
+        Project project,
+        Func<Clip, IAudioSource?> sourceFactory,
+        Func<IAudioSource?>? musicFactory = null)
     {
-        _mixer = new MixEngine(project, sourceFactory);
+        _mixer = new MixEngine(project, sourceFactory, musicFactory);
         _output = new WasapiOut();
         _output.Init(_mixer);
         _output.PlaybackStopped += (_, _) =>
@@ -74,6 +77,7 @@ public sealed class PlaybackEngine : IDisposable
     }
 
     public void Invalidate(Clip clip) => _mixer.Invalidate(clip);
+    public void InvalidateMusic() => _mixer.InvalidateMusic();
     public void ClearAll() => _mixer.Clear();
 
     private void StartPositionTimer()

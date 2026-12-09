@@ -37,7 +37,7 @@ public sealed class ClipSource : IAudioSource
             throw new InvalidOperationException(
                 $"Render must be {SampleRate}Hz stereo, got {_reader.WaveFormat}");
 
-        LengthSamples = (long)(_reader.Length / (_reader.WaveFormat.BitsPerSample / 8));
+        LengthSamples = _reader.Length / (_reader.WaveFormat.BitsPerSample / 8) / Channels;
     }
 
     public int Read(float[] buffer, int offset, int count)

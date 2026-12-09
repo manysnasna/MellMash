@@ -12,9 +12,12 @@ public sealed class RubberBandRunner
 
     public RubberBandRunner(string toolsDir, CliRunner? runner = null)
     {
-        _exePath = Path.Combine(toolsDir, "rubberband.exe");
+        var local = Path.Combine(toolsDir, "rubberband.exe");
+        _exePath = local;
         _runner = runner ?? new CliRunner();
     }
+
+    public bool Available => File.Exists(_exePath);
 
     public async Task RenderAsync(
         string inputWav,
